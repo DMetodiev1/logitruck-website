@@ -1,279 +1,422 @@
-// Mobile Navigation Toggle
-const hamburger = document.querySelector('.hamburger');
-const navMenu = document.querySelector('.nav-menu');
+const $ = (selector, scope = document) => scope.querySelector(selector);
+const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
 
-hamburger.addEventListener('click', () => {
-    hamburger.classList.toggle('active');
-    navMenu.classList.toggle('active');
-});
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Close mobile menu when clicking on a link
-document.querySelectorAll('.nav-menu a').forEach(link => {
-    link.addEventListener('click', () => {
-        hamburger.classList.remove('active');
-        navMenu.classList.remove('active');
-    });
-});
+const header = $("[data-header]");
+const menu = $("[data-menu]");
+const menuToggle = $("[data-menu-toggle]");
 
-// Smooth scrolling for navigation links
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function (e) {
-        e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
-        if (target) {
-            target.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start'
-            });
-        }
-    });
-});
-
-// Navbar background change on scroll
-window.addEventListener('scroll', () => {
-    const navbar = document.querySelector('.navbar');
-    if (window.scrollY > 100) {
-        navbar.style.background = 'rgba(255, 255, 255, 0.98)';
-        navbar.style.boxShadow = '0 2px 20px rgba(0, 0, 0, 0.15)';
-    } else {
-        navbar.style.background = 'rgba(255, 255, 255, 0.95)';
-        navbar.style.boxShadow = '0 2px 20px rgba(0, 0, 0, 0.1)';
-    }
-});
-
-// Intersection Observer for animations
-const observerOptions = {
-    threshold: 0.1,
-    rootMargin: '0px 0px -50px 0px'
+const updateHeader = () => {
+  header?.classList.toggle("is-scrolled", window.scrollY > 16);
 };
 
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.classList.add('loading');
-        }
-    });
-}, observerOptions);
+updateHeader();
+window.addEventListener("scroll", updateHeader, { passive: true });
 
-// Observe elements for animation
-document.addEventListener('DOMContentLoaded', () => {
-    const animatedElements = document.querySelectorAll('.feature-card, .pricing-card, .benefit-item, .stat-item');
-    animatedElements.forEach(el => {
-        observer.observe(el);
-    });
+menuToggle?.addEventListener("click", () => {
+  const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+  menuToggle.setAttribute("aria-expanded", String(!isOpen));
+  menuToggle.setAttribute("aria-label", isOpen ? "Отвори менюто" : "Затвори менюто");
+  menu?.classList.toggle("is-open", !isOpen);
+  document.body.classList.toggle("menu-open", !isOpen);
 });
 
-// Contact form handling
-const contactForm = document.querySelector('.contact-form');
-if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        
-        // Get form data
-        const formData = new FormData(contactForm);
-        const name = contactForm.querySelector('input[type="text"]').value;
-        const email = contactForm.querySelector('input[type="email"]').value;
-        const phone = contactForm.querySelector('input[type="tel"]').value;
-        const message = contactForm.querySelector('textarea').value;
-        
-        // Simple validation
-        if (!name || !email) {
-            alert('Моля, попълнете всички задължителни полета.');
-            return;
-        }
-        
-        // Simulate form submission
-        const submitBtn = contactForm.querySelector('button[type="submit"]');
-        const originalText = submitBtn.textContent;
-        
-        submitBtn.textContent = 'Изпраща се...';
-        submitBtn.disabled = true;
-        
-        setTimeout(() => {
-            alert('Благодарим ви! Вашето съобщение беше изпратено успешно.');
-            contactForm.reset();
-            submitBtn.textContent = originalText;
-            submitBtn.disabled = false;
-        }, 2000);
-    });
+$$('a[href^="#"]').forEach((link) => {
+  link.addEventListener("click", () => {
+    menuToggle?.setAttribute("aria-expanded", "false");
+    menuToggle?.setAttribute("aria-label", "Отвори менюто");
+    menu?.classList.remove("is-open");
+    document.body.classList.remove("menu-open");
+  });
+});
+
+const navSections = ["solutions", "product", "how-it-works", "roi", "contact"];
+const navLinks = $$(".primary-nav a");
+
+if ("IntersectionObserver" in window) {
+  const activeNavigationObserver = new IntersectionObserver(
+    (entries) => {
+      const visibleEntry = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+      if (!visibleEntry) return;
+
+      navLinks.forEach((link) => {
+        link.classList.toggle("is-current", link.getAttribute("href") === `#${visibleEntry.target.id}`);
+      });
+    },
+    { rootMargin: "-20% 0px -65%", threshold: [0, 0.2, 0.5] },
+  );
+
+  navSections.forEach((id) => {
+    const section = document.getElementById(id);
+    if (section) activeNavigationObserver.observe(section);
+  });
 }
 
-// CTA Button handlers
-document.querySelectorAll('.btn-primary').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-        // Check if it's a pricing button
-        if (btn.textContent.includes('Изберете план')) {
-            e.preventDefault();
-            alert('Благодарим за интереса! Ще се свържем с вас скоро за активиране на плана.');
-        } else if (btn.textContent.includes('Започнете безплатно')) {
-            e.preventDefault();
-            alert('Безплатният пробен период е 14 дни. Ще се свържем с вас за настройка.');
-        } else if (btn.textContent.includes('Вижте демо')) {
-            e.preventDefault();
-            alert('Демо версията ще бъде достъпна скоро. Ще ви уведомим по email.');
-        } else if (btn.textContent.includes('Запишете се за консултация')) {
-            e.preventDefault();
-            alert('Благодарим за интереса! Ще се свържем с вас за планиране на персонализираното внедряване.');
-        }
-    });
+const revealElements = $$(".reveal");
+revealElements.forEach((element) => {
+  const delay = Number(element.dataset.delay || 0);
+  element.style.setProperty("--reveal-delay", `${delay}ms`);
 });
 
-// Parallax effect for hero section
-window.addEventListener('scroll', () => {
-    const scrolled = window.pageYOffset;
-    const hero = document.querySelector('.hero');
-    if (hero) {
-        const rate = scrolled * -0.5;
-        hero.style.transform = `translateY(${rate}px)`;
-    }
-});
+if (reducedMotion || !("IntersectionObserver" in window)) {
+  revealElements.forEach((element) => element.classList.add("is-visible"));
+} else {
+  const revealObserver = new IntersectionObserver(
+    (entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.12, rootMargin: "0px 0px -30px" },
+  );
 
-// Counter animation for statistics
-function animateCounter(element, target, duration = 2000) {
-    let start = 0;
-    const increment = target / (duration / 16);
-    
-    function updateCounter() {
-        start += increment;
-        if (start < target) {
-            element.textContent = Math.floor(start) + '%';
-            requestAnimationFrame(updateCounter);
-        } else {
-            element.textContent = target + '%';
-        }
-    }
-    
-    updateCounter();
+  revealElements.forEach((element) => revealObserver.observe(element));
 }
 
-// Animate counters when they come into view
-const statNumbers = document.querySelectorAll('.stat-number');
-const counterObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            const target = parseInt(entry.target.textContent);
-            animateCounter(entry.target, target);
-            counterObserver.unobserve(entry.target);
-        }
-    });
-}, { threshold: 0.5 });
+const cityData = {
+  sofia: { label: "София", lat: 42.6977, lon: 23.3219 },
+  plovdiv: { label: "Пловдив", lat: 42.1354, lon: 24.7453 },
+  ruse: { label: "Русе", lat: 43.8356, lon: 25.9657 },
+  varna: { label: "Варна", lat: 43.2141, lon: 27.9147 },
+  burgas: { label: "Бургас", lat: 42.5048, lon: 27.4626 },
+  bucharest: { label: "Букурещ", lat: 44.4268, lon: 26.1025 },
+  thessaloniki: { label: "Солун", lat: 40.6401, lon: 22.9444 },
+  berlin: { label: "Берлин", lat: 52.52, lon: 13.405 },
+  munich: { label: "Мюнхен", lat: 48.1351, lon: 11.582 },
+  vienna: { label: "Виена", lat: 48.2082, lon: 16.3738 },
+  budapest: { label: "Будапеща", lat: 47.4979, lon: 19.0402 },
+  prague: { label: "Прага", lat: 50.0755, lon: 14.4378 },
+  istanbul: { label: "Истанбул", lat: 41.0082, lon: 28.9784 },
+};
 
-statNumbers.forEach(stat => {
-    counterObserver.observe(stat);
-});
+const truckData = {
+  euro6: { consumption: 31.5, rate: 1.48, speed: 73, driverKm: 0.23 },
+  reefer: { consumption: 35.5, rate: 1.68, speed: 70, driverKm: 0.24 },
+  van: { consumption: 11.5, rate: 0.91, speed: 76, driverKm: 0.18 },
+};
 
-// Feature cards hover effect
-document.querySelectorAll('.feature-card').forEach(card => {
-    card.addEventListener('mouseenter', () => {
-        card.style.transform = 'translateY(-10px) scale(1.02)';
-    });
-    
-    card.addEventListener('mouseleave', () => {
-        card.style.transform = 'translateY(0) scale(1)';
-    });
-});
+const cargoData = {
+  general: { multiplier: 1, toll: 0.145 },
+  chilled: { multiplier: 1.12, toll: 0.15 },
+  adr: { multiplier: 1.2, toll: 0.16 },
+};
 
-// Pricing cards hover effect
-document.querySelectorAll('.pricing-card').forEach(card => {
-    card.addEventListener('mouseenter', () => {
-        if (!card.classList.contains('featured')) {
-            card.style.transform = 'translateY(-5px) scale(1.02)';
-        }
-    });
-    
-    card.addEventListener('mouseleave', () => {
-        if (!card.classList.contains('featured')) {
-            card.style.transform = 'translateY(0) scale(1)';
-        }
-    });
-});
+const drivers = [
+  { name: "Иван Петров", initials: "ИП" },
+  { name: "Елена Стоянова", initials: "ЕС" },
+  { name: "Николай Иванов", initials: "НИ" },
+  { name: "Димитър Колев", initials: "ДК" },
+];
 
-// Dashboard preview icons animation
-document.querySelectorAll('.dashboard-preview i').forEach((icon, index) => {
-    icon.addEventListener('mouseenter', () => {
-        icon.style.transform = 'scale(1.2) rotate(5deg)';
-        icon.style.color = '#fbbf24';
-    });
-    
-    icon.addEventListener('mouseleave', () => {
-        icon.style.transform = 'scale(1) rotate(0deg)';
-        icon.style.color = '#fbbf24';
-    });
-});
+const toRadians = (degrees) => (degrees * Math.PI) / 180;
 
-// Add loading animation to elements
-function addLoadingAnimation() {
-    const elements = document.querySelectorAll('.feature-card, .pricing-card, .benefit-item');
-    elements.forEach((element, index) => {
-        element.style.animationDelay = `${index * 0.1}s`;
-    });
+const haversineDistance = (from, to) => {
+  const earthRadius = 6371;
+  const latitudeDelta = toRadians(to.lat - from.lat);
+  const longitudeDelta = toRadians(to.lon - from.lon);
+  const fromLatitude = toRadians(from.lat);
+  const toLatitude = toRadians(to.lat);
+  const value =
+    Math.sin(latitudeDelta / 2) ** 2 +
+    Math.cos(fromLatitude) * Math.cos(toLatitude) * Math.sin(longitudeDelta / 2) ** 2;
+  return 2 * earthRadius * Math.asin(Math.sqrt(value));
+};
+
+const numberFormatter = new Intl.NumberFormat("bg-BG", { maximumFractionDigits: 0 });
+const formatInteger = (value) => numberFormatter.format(Math.round(value));
+const formatEuro = (value) => `${formatInteger(value)} €`;
+
+const routeForm = $("#route-form");
+const routeDate = $("#route-date");
+
+if (routeDate) {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  routeDate.min = new Date().toISOString().split("T")[0];
+  routeDate.value = tomorrow.toISOString().split("T")[0];
 }
 
-// Initialize animations on page load
-document.addEventListener('DOMContentLoaded', () => {
-    addLoadingAnimation();
-    
-    // Add smooth reveal animation to hero content
-    const heroContent = document.querySelector('.hero-content');
-    if (heroContent) {
-        heroContent.style.opacity = '0';
-        heroContent.style.transform = 'translateY(30px)';
-        
-        setTimeout(() => {
-            heroContent.style.transition = 'all 0.8s ease-out';
-            heroContent.style.opacity = '1';
-            heroContent.style.transform = 'translateY(0)';
-        }, 300);
-    }
+const calculateRoute = () => {
+  const fromKey = $("#from-city")?.value;
+  const toKey = $("#to-city")?.value;
+  const truckKey = $("#truck-type")?.value;
+  const cargoKey = $("#cargo-type")?.value;
+
+  if (!fromKey || !toKey || !truckKey || !cargoKey) return;
+
+  const toSelect = $("#to-city");
+  if (fromKey === toKey) {
+    toSelect?.setCustomValidity("Изберете различен краен град.");
+    toSelect?.reportValidity();
+    return;
+  }
+  toSelect?.setCustomValidity("");
+
+  const from = cityData[fromKey];
+  const to = cityData[toKey];
+  const truck = truckData[truckKey];
+  const cargo = cargoData[cargoKey];
+
+  const distance = Math.max(80, Math.round(haversineDistance(from, to) * 1.24));
+  const fuelLiters = (distance * truck.consumption) / 100;
+  const fuelCost = fuelLiters * 1.55;
+  const tollCost = distance * cargo.toll;
+  const restHours = Math.floor(distance / 700) * 9;
+  const travelHours = distance / truck.speed + restHours;
+  const driverCost = distance * truck.driverKm + 85;
+  const revenue = distance * truck.rate * cargo.multiplier + 145;
+  const profit = Math.max(0, revenue - fuelCost - tollCost - driverCost);
+  const margin = Math.max(0, Math.round((profit / revenue) * 100));
+  const driverIndex = Math.abs(
+    [...`${fromKey}${toKey}${truckKey}${cargoKey}`].reduce((total, character) => total + character.charCodeAt(0), 0),
+  ) % drivers.length;
+  const driver = drivers[driverIndex];
+  const score = 93 + (driverIndex % 5);
+  const wholeHours = Math.floor(travelHours);
+  const minutes = Math.round((travelHours - wholeHours) * 60 / 5) * 5;
+  const displayHours = wholeHours + (minutes === 60 ? 1 : 0);
+  const displayMinutes = minutes === 60 ? 0 : minutes;
+
+  $("#suggested-driver").textContent = driver.name;
+  $("#driver-initials").textContent = driver.initials;
+  $("#route-distance").textContent = `${formatInteger(distance)} км`;
+  $("#fuel-cost").textContent = formatEuro(fuelCost);
+  $("#toll-cost").textContent = formatEuro(tollCost);
+  $("#travel-time").textContent = `${displayHours} ч ${displayMinutes} мин`;
+  $("#expected-profit").textContent = `+${formatEuro(profit)}`;
+  $("#profit-margin").textContent = `${margin}% марж`;
+
+  const fitScore = $(".fit-score");
+  if (fitScore) fitScore.innerHTML = `<i class="fa-solid fa-circle-check" aria-hidden="true"></i> ${score}% съвпадение`;
+
+  const results = $(".route-results");
+  results?.classList.remove("is-updating");
+  void results?.offsetWidth;
+  results?.classList.add("is-updating");
+};
+
+routeForm?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const button = $(".demo-submit", routeForm);
+  const icon = $("i", button);
+  button?.classList.add("is-loading");
+  if (icon) icon.className = "fa-solid fa-spinner";
+
+  window.setTimeout(() => {
+    calculateRoute();
+    button?.classList.remove("is-loading");
+    if (icon) icon.className = "fa-solid fa-wand-magic-sparkles";
+  }, reducedMotion ? 0 : 420);
 });
 
-// Add typing effect to hero title
-function typeWriter(element, text, speed = 100) {
-    let i = 0;
-    element.innerHTML = '';
-    
-    function type() {
-        if (i < text.length) {
-            element.innerHTML += text.charAt(i);
-            i++;
-            setTimeout(type, speed);
-        }
-    }
-    
-    type();
-}
+const workflowItems = [
+  {
+    status: "Нова заявка",
+    icon: "fa-route",
+    title: "Създаване на транспортна заявка",
+    description: "Маршрут, товар и срок са записани.",
+    cost: "—",
+    profit: "—",
+  },
+  {
+    status: "Ресурсите са избрани",
+    icon: "fa-user-check",
+    title: "Най-подходящият шофьор е намерен",
+    description: "Иван Петров · 96% съвпадение · документи валидни.",
+    cost: "—",
+    profit: "—",
+  },
+  {
+    status: "Документите са готови",
+    icon: "fa-file-signature",
+    title: "CMR е генериран автоматично",
+    description: "Изпращач, получател, товар и превозвач са попълнени.",
+    cost: "—",
+    profit: "—",
+  },
+  {
+    status: "Документът е разпознат",
+    icon: "fa-file-invoice",
+    title: "OCR прочете разходната фактура",
+    description: "Номер, доставчик, дата и сума са свързани с курса.",
+    cost: "795 €",
+    profit: "—",
+  },
+  {
+    status: "Финансите са отчетени",
+    icon: "fa-coins",
+    title: "Всички разходи са събрани",
+    description: "Гориво, тол такси и командировъчни — 1 680 € общо.",
+    cost: "1 680 €",
+    profit: "—",
+  },
+  {
+    status: "Курсът е завършен",
+    icon: "fa-chart-line",
+    title: "Финансовият резултат е готов",
+    description: "Приход 2 540 € · разход 1 680 € · марж 34%.",
+    cost: "1 680 €",
+    profit: "+860 €",
+  },
+];
 
-// Initialize typing effect for hero title
-document.addEventListener('DOMContentLoaded', () => {
-    const heroTitle = document.querySelector('.hero-content h1');
-    if (heroTitle) {
-        const originalText = heroTitle.textContent;
-        setTimeout(() => {
-            typeWriter(heroTitle, originalText, 50);
-        }, 1000);
-    }
+const workflowSteps = $$("[data-workflow-step]");
+const workflowStatus = $("[data-workflow-status]");
+const workflowCost = $("[data-workflow-cost]");
+const workflowProfit = $("[data-workflow-profit]");
+const workflowEvent = $("[data-workflow-event]");
+const workflowProgress = $("[data-workflow-progress]");
+const workflowToggle = $("[data-workflow-toggle]");
+let workflowIndex = 0;
+let workflowPaused = reducedMotion;
+let workflowTimer;
+
+const restartWorkflowTimer = () => {
+  window.clearTimeout(workflowTimer);
+  workflowProgress?.classList.remove("is-running");
+  void workflowProgress?.offsetWidth;
+
+  if (workflowPaused) return;
+  workflowProgress?.classList.add("is-running");
+  workflowTimer = window.setTimeout(() => {
+    setWorkflowStep((workflowIndex + 1) % workflowItems.length);
+  }, 5000);
+};
+
+const setWorkflowStep = (index) => {
+  workflowIndex = index;
+  const item = workflowItems[index];
+
+  workflowSteps.forEach((step, stepIndex) => {
+    step.classList.toggle("is-active", stepIndex === index);
+    step.classList.toggle("is-complete", stepIndex < index);
+  });
+
+  if (workflowStatus) workflowStatus.textContent = item.status;
+  if (workflowCost) workflowCost.textContent = item.cost;
+  if (workflowProfit) workflowProfit.textContent = item.profit;
+
+  if (workflowEvent) {
+    const icon = $(".event-icon i", workflowEvent);
+    const title = $("strong", workflowEvent);
+    const description = $("p", workflowEvent);
+    if (icon) icon.className = `fa-solid ${item.icon}`;
+    if (title) title.textContent = item.title;
+    if (description) description.textContent = item.description;
+    workflowEvent.animate(
+      [{ opacity: 0.45, transform: "translateY(5px)" }, { opacity: 1, transform: "translateY(0)" }],
+      { duration: reducedMotion ? 1 : 280, easing: "ease-out" },
+    );
+  }
+
+  restartWorkflowTimer();
+};
+
+workflowSteps.forEach((step) => {
+  step.addEventListener("click", () => setWorkflowStep(Number(step.dataset.workflowStep)));
 });
 
-// Add scroll progress indicator
-function createScrollProgress() {
-    const progressBar = document.createElement('div');
-    progressBar.style.cssText = `
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 0%;
-        height: 3px;
-        background: linear-gradient(90deg, #8b5cf6, #fbbf24);
-        z-index: 9999;
-        transition: width 0.1s ease;
-    `;
-    document.body.appendChild(progressBar);
-    
-    window.addEventListener('scroll', () => {
-        const scrolled = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
-        progressBar.style.width = scrolled + '%';
+workflowToggle?.addEventListener("click", () => {
+  workflowPaused = !workflowPaused;
+  workflowToggle.setAttribute("aria-pressed", String(workflowPaused));
+  const icon = $("i", workflowToggle);
+  const label = $("span", workflowToggle);
+  if (icon) icon.className = workflowPaused ? "fa-solid fa-play" : "fa-solid fa-pause";
+  if (label) label.textContent = workflowPaused ? "Продължи" : "Пауза";
+  restartWorkflowTimer();
+});
+
+setWorkflowStep(0);
+
+const productScreens = {
+  dashboard: {
+    src: "assets/screens/dashboard-demo.png",
+    alt: "Реалното LogiTruck табло с демонстрационни курсове, документи и финансови показатели",
+  },
+  trips: {
+    src: "assets/screens/trips-demo.png",
+    alt: "Реалният календар на курсовете в LogiTruck с демонстрационни транспортни задачи",
+  },
+  invoices: {
+    src: "assets/screens/invoices-demo.png",
+    alt: "Реалният модул за фактури в LogiTruck с демонстрационни финансови данни",
+  },
+};
+
+const screenTabs = $$("[data-screen]");
+const productScreenshot = $("#product-screenshot");
+const productPanel = $("#product-screen");
+
+screenTabs.forEach((tab) => {
+  tab.addEventListener("click", () => {
+    const screenKey = tab.dataset.screen;
+    const screen = productScreens[screenKey];
+    if (!screen || !productScreenshot) return;
+
+    screenTabs.forEach((screenTab) => {
+      const isActive = screenTab === tab;
+      screenTab.classList.toggle("is-active", isActive);
+      screenTab.setAttribute("aria-selected", String(isActive));
     });
-}
+    productPanel?.setAttribute("aria-labelledby", tab.id);
 
-// Initialize scroll progress
-document.addEventListener('DOMContentLoaded', createScrollProgress);
+    productScreenshot.classList.add("is-changing");
+    window.setTimeout(() => {
+      productScreenshot.src = screen.src;
+      productScreenshot.alt = screen.alt;
+      productScreenshot.classList.remove("is-changing");
+    }, reducedMotion ? 0 : 170);
+  });
+});
+
+const roiInputs = [
+  { input: $("#roi-trucks"), output: $("#roi-trucks-output") },
+  { input: $("#roi-drivers"), output: $("#roi-drivers-output") },
+  { input: $("#roi-trips"), output: $("#roi-trips-output") },
+];
+
+const updateRangeProgress = (input) => {
+  const minimum = Number(input.min || 0);
+  const maximum = Number(input.max || 100);
+  const progress = ((Number(input.value) - minimum) / (maximum - minimum)) * 100;
+  input.style.setProperty("--range-progress", `${progress}%`);
+};
+
+const updateRoi = () => {
+  const trucks = Number($("#roi-trucks")?.value || 10);
+  const driversCount = Number($("#roi-drivers")?.value || 12);
+  const trips = Number($("#roi-trips")?.value || 150);
+  const savedHours = Math.round(trips * 0.22 + driversCount * 0.4 + trucks * 0.45);
+  const savedCosts = Math.round(trips * 6 + trucks * 35 + driversCount * 12.5);
+  const profitEffect = Math.round(trips * 18 + trucks * 35 + driversCount * 12.5);
+
+  $("#roi-time").textContent = `${formatInteger(savedHours)} часа`;
+  $("#roi-savings").textContent = formatEuro(savedCosts);
+  $("#roi-profit").textContent = `+${formatEuro(profitEffect)}`;
+};
+
+roiInputs.forEach(({ input, output }) => {
+  if (!input || !output) return;
+  updateRangeProgress(input);
+  input.addEventListener("input", () => {
+    output.textContent = formatInteger(Number(input.value));
+    updateRangeProgress(input);
+    updateRoi();
+  });
+});
+
+updateRoi();
+
+const contactForm = $(".contact-form");
+contactForm?.addEventListener("submit", () => {
+  const submitButton = $('button[type="submit"]', contactForm);
+  if (!submitButton) return;
+  submitButton.disabled = true;
+  submitButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Изпращане...';
+});
