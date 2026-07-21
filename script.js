@@ -334,46 +334,89 @@ workflowToggle?.addEventListener("click", () => {
 
 setWorkflowStep(0);
 
-const productScreens = {
-  dashboard: {
-    src: "assets/screens/dashboard-demo.png",
-    alt: "Реалното LogiTruck табло с демонстрационни курсове, документи и финансови показатели",
-  },
-  trips: {
-    src: "assets/screens/trips-demo.png",
-    alt: "Реалният календар на курсовете в LogiTruck с демонстрационни транспортни задачи",
-  },
-  invoices: {
-    src: "assets/screens/invoices-demo.png",
-    alt: "Реалният модул за фактури в LogiTruck с демонстрационни финансови данни",
-  },
+const screenTabs = $$("[data-screen]");
+const productSlides = $$("[data-screen-slide]");
+const productStory = $("#product-story");
+const productSticky = $(".product-sticky", productStory || document);
+const productProgressFill = $("#product-progress-fill");
+let productFrame = 0;
+
+const clamp = (value, minimum = 0, maximum = 1) => Math.min(maximum, Math.max(minimum, value));
+
+const setProductFrame = (progress) => {
+  if (!productSlides.length) return;
+
+  const timeline = progress * (productSlides.length - 1);
+  const activeIndex = Math.round(timeline);
+
+  productSlides.forEach((slide, index) => {
+    const offset = index - timeline;
+    const distance = Math.min(Math.abs(offset), 1);
+    const translate = offset * 104;
+    const scale = 1 - distance * 0.045;
+    const rotation = clamp(offset, -1, 1) * -1.8;
+
+    slide.style.opacity = String(clamp(1 - Math.max(0, Math.abs(offset) - 0.78) * 4));
+    slide.style.transform = `translate3d(${translate}%, 0, 0) scale(${scale}) rotateY(${rotation}deg)`;
+    slide.style.filter = `saturate(${1 - distance * 0.18}) brightness(${1 - distance * 0.08})`;
+    slide.style.zIndex = String(productSlides.length - Math.round(distance * productSlides.length));
+
+    const isActive = index === activeIndex;
+    slide.classList.toggle("is-active", isActive);
+    slide.setAttribute("aria-hidden", String(!isActive));
+  });
+
+  screenTabs.forEach((tab, index) => {
+    const isActive = index === activeIndex;
+    tab.classList.toggle("is-active", isActive);
+    tab.setAttribute("aria-selected", String(isActive));
+  });
+
+  if (productProgressFill) {
+    productProgressFill.style.transform = `scaleX(${progress})`;
+  }
 };
 
-const screenTabs = $$("[data-screen]");
-const productScreenshot = $("#product-screenshot");
-const productPanel = $("#product-screen");
+const getProductScrollMetrics = () => {
+  if (!productStory || !productSticky) return null;
+
+  const storyTop = productStory.getBoundingClientRect().top + window.scrollY;
+  const stickyTop = Number.parseFloat(window.getComputedStyle(productSticky).top) || 0;
+  const start = storyTop - stickyTop;
+  const distance = Math.max(1, productStory.offsetHeight - productSticky.offsetHeight);
+
+  return { start, distance };
+};
+
+const updateProductFromScroll = () => {
+  productFrame = 0;
+  const metrics = getProductScrollMetrics();
+  if (!metrics) return;
+  setProductFrame(clamp((window.scrollY - metrics.start) / metrics.distance));
+};
+
+const requestProductUpdate = () => {
+  if (productFrame) return;
+  productFrame = window.requestAnimationFrame(updateProductFromScroll);
+};
 
 screenTabs.forEach((tab) => {
   tab.addEventListener("click", () => {
-    const screenKey = tab.dataset.screen;
-    const screen = productScreens[screenKey];
-    if (!screen || !productScreenshot) return;
+    const index = screenTabs.indexOf(tab);
+    const metrics = getProductScrollMetrics();
+    if (!metrics || index < 0) return;
 
-    screenTabs.forEach((screenTab) => {
-      const isActive = screenTab === tab;
-      screenTab.classList.toggle("is-active", isActive);
-      screenTab.setAttribute("aria-selected", String(isActive));
+    const targetProgress = productSlides.length > 1 ? index / (productSlides.length - 1) : 0;
+    window.scrollTo({
+      top: metrics.start + metrics.distance * targetProgress,
+      behavior: reducedMotion ? "auto" : "smooth",
     });
-    productPanel?.setAttribute("aria-labelledby", tab.id);
-
-    productScreenshot.classList.add("is-changing");
-    window.setTimeout(() => {
-      productScreenshot.src = screen.src;
-      productScreenshot.alt = screen.alt;
-      productScreenshot.classList.remove("is-changing");
-    }, reducedMotion ? 0 : 170);
   });
 });
+
+window.addEventListener("scroll", requestProductUpdate, { passive: true });
+window.addEventListener("resize", requestProductUpdate);
+updateProductFromScroll();
 
 const roiInputs = [
   { input: $("#roi-trucks"), output: $("#roi-trucks-output") },

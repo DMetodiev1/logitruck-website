@@ -403,27 +403,59 @@
             <p>Без маркетингови мокъпи — кадри от работещата LogiTruck демо среда.</p>
           </div>
 
-          <div class="product-showcase reveal" data-delay="100">
-            <div class="screen-tabs" role="tablist" aria-label="Екрани от LogiTruck">
-              <button id="screen-tab-dashboard" class="screen-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="product-screen" data-screen="dashboard">
-                <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i><span>Табло<small>Денят с един поглед</small></span>
-              </button>
-              <button id="screen-tab-trips" class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="product-screen" data-screen="trips">
-                <i class="fa-solid fa-route" aria-hidden="true"></i><span>Курсове<small>Календар и планиране</small></span>
-              </button>
-              <button id="screen-tab-invoices" class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="product-screen" data-screen="invoices">
-                <i class="fa-solid fa-file-invoice" aria-hidden="true"></i><span>Фактури<small>Приходи и разходи</small></span>
-              </button>
-            </div>
-            <div id="product-screen" class="product-screen" role="tabpanel" aria-labelledby="screen-tab-dashboard">
-              <div class="browser-chrome" aria-hidden="true"><span></span><span></span><span></span><p>logitruck.lumina-88.com</p></div>
-              <img
-                id="product-screenshot"
-                src="assets/screens/dashboard-demo.png"
-                alt="Реалното LogiTruck табло с демонстрационни курсове, документи и финансови показатели"
-                width="1515"
-                height="728"
-              />
+          <div id="product-story" class="product-story">
+            <div class="product-sticky">
+              <div class="product-showcase">
+                <div class="screen-tabs" role="tablist" aria-label="Екрани от LogiTruck">
+                  <button id="screen-tab-dashboard" class="screen-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="product-screen-dashboard" data-screen="dashboard">
+                    <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i><span>Табло<small>Денят с един поглед</small></span>
+                  </button>
+                  <button id="screen-tab-trips" class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="product-screen-trips" data-screen="trips">
+                    <i class="fa-solid fa-route" aria-hidden="true"></i><span>Курсове<small>Календар и планиране</small></span>
+                  </button>
+                  <button id="screen-tab-invoices" class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="product-screen-invoices" data-screen="invoices">
+                    <i class="fa-solid fa-file-invoice" aria-hidden="true"></i><span>Фактури<small>Приходи и разходи</small></span>
+                  </button>
+                  <div class="screen-scroll-cue" aria-hidden="true">
+                    <i class="fa-solid fa-arrow-down"></i>
+                    <span>Скролвай, за да разгледаш</span>
+                  </div>
+                </div>
+
+                <div class="product-stage">
+                  <div id="product-screen-dashboard" class="product-screen is-active" role="tabpanel" aria-labelledby="screen-tab-dashboard" data-screen-slide="dashboard">
+                    <div class="browser-chrome" aria-hidden="true"><span></span><span></span><span></span><p>logitruck.lumina-88.com</p></div>
+                    <img
+                      src="assets/screens/dashboard-demo.png"
+                      alt="Реалното LogiTruck табло с демонстрационни курсове, документи и финансови показатели"
+                      width="1515"
+                      height="728"
+                    />
+                  </div>
+                  <div id="product-screen-trips" class="product-screen" role="tabpanel" aria-labelledby="screen-tab-trips" data-screen-slide="trips" aria-hidden="true">
+                    <div class="browser-chrome" aria-hidden="true"><span></span><span></span><span></span><p>logitruck.lumina-88.com</p></div>
+                    <img
+                      src="assets/screens/trips-demo.png"
+                      alt="Реалният календар на курсовете в LogiTruck с демонстрационни транспортни задачи"
+                      width="1515"
+                      height="728"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div id="product-screen-invoices" class="product-screen" role="tabpanel" aria-labelledby="screen-tab-invoices" data-screen-slide="invoices" aria-hidden="true">
+                    <div class="browser-chrome" aria-hidden="true"><span></span><span></span><span></span><p>logitruck.lumina-88.com</p></div>
+                    <img
+                      src="assets/screens/invoices-demo.png"
+                      alt="Реалният модул за фактури в LogiTruck с демонстрационни финансови данни"
+                      width="1515"
+                      height="728"
+                      loading="lazy"
+                    />
+                  </div>
+                </div>
+
+                <div class="product-progress" aria-hidden="true"><span id="product-progress-fill"></span></div>
+              </div>
             </div>
           </div>
         </div>

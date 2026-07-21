@@ -1482,10 +1482,24 @@ h4 {
 }
 
 .product-section {
-  overflow: hidden;
+  overflow: clip;
+  padding-bottom: 0;
+}
+
+.product-story {
+  position: relative;
+  height: 250vh;
+  min-height: 1450px;
+  margin-top: 54px;
+}
+
+.product-sticky {
+  position: sticky;
+  top: 92px;
 }
 
 .product-showcase {
+  position: relative;
   display: grid;
   grid-template-columns: 260px 1fr;
   gap: 0;
@@ -1494,6 +1508,7 @@ h4 {
   border-radius: var(--radius-lg);
   background: var(--surface-soft);
   box-shadow: 0 35px 100px rgb(35 18 66 / 16%);
+  isolation: isolate;
 }
 
 .screen-tabs {
@@ -1553,11 +1568,42 @@ h4 {
   background: linear-gradient(135deg, var(--purple-700), var(--purple-500));
 }
 
+.screen-scroll-cue {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: auto;
+  padding: 12px 16px;
+  color: #8b8295;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.screen-scroll-cue i {
+  animation: scroll-cue 1.7s ease-in-out infinite;
+}
+
+.product-stage {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1515 / 767;
+  border-radius: 20px;
+  background: #e9e5ef;
+  perspective: 1200px;
+}
+
 .product-screen {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
   border: 1px solid #ded9e6;
   border-radius: 20px;
   background: #fff;
+  box-shadow: 0 20px 55px rgb(30 17 53 / 18%);
+  opacity: 0;
+  transform: translate3d(104%, 0, 0) scale(0.96) rotateY(-1.5deg);
+  transform-origin: center;
+  will-change: transform, opacity, filter;
 }
 
 .browser-chrome {
@@ -1573,16 +1619,44 @@ h4 {
 }
 
 .product-screen img {
+  display: block;
   width: 100%;
-  aspect-ratio: 1515 / 728;
-  object-fit: cover;
+  height: auto;
+  object-fit: contain;
   object-position: center top;
-  transition: opacity 180ms ease, transform 280ms ease;
 }
 
-.product-screen img.is-changing {
-  opacity: 0;
-  transform: scale(0.985);
+.product-progress {
+  position: absolute;
+  right: 30px;
+  bottom: -26px;
+  left: 290px;
+  overflow: hidden;
+  height: 4px;
+  border-radius: 999px;
+  background: #e6e0ec;
+}
+
+.product-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--purple-700), var(--purple-500), var(--orange));
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+@keyframes scroll-cue {
+  0%,
+  100% {
+    transform: translateY(-2px);
+  }
+
+  50% {
+    transform: translateY(4px);
+  }
 }
 
 .how-flow {
@@ -2640,6 +2714,15 @@ h4 {
     grid-template-columns: 1fr;
   }
 
+  .product-story {
+    height: 240vh;
+    min-height: 1350px;
+  }
+
+  .product-sticky {
+    top: 78px;
+  }
+
   .screen-tabs {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -2652,6 +2735,15 @@ h4 {
 
   .screen-tab small {
     display: none;
+  }
+
+  .screen-scroll-cue {
+    display: none;
+  }
+
+  .product-progress {
+    right: 20px;
+    left: 20px;
   }
 
   .how-flow {
@@ -2863,17 +2955,48 @@ h4 {
     display: none;
   }
 
+  .product-story {
+    height: 230vh;
+    min-height: 1250px;
+    margin-top: 34px;
+  }
+
+  .product-sticky {
+    top: 72px;
+  }
+
+  .product-showcase {
+    padding: 7px;
+    border-radius: 22px;
+  }
+
   .screen-tabs {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 2px 2px 9px;
   }
 
   .screen-tab {
-    justify-content: flex-start;
-    padding: 11px 13px;
+    justify-content: center;
+    flex-direction: column;
+    gap: 5px;
+    padding: 8px 3px;
+    text-align: center;
+  }
+
+  .screen-tab > i {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    font-size: 12px;
+  }
+
+  .screen-tab > span {
+    font-size: 11px;
   }
 
   .screen-tab small {
-    display: block;
+    display: none;
   }
 
   .browser-chrome p {
@@ -2883,13 +3006,15 @@ h4 {
     white-space: nowrap;
   }
 
-  .product-screen img {
-    width: auto;
-    max-width: none;
-    height: 330px;
-    aspect-ratio: auto;
-    object-fit: cover;
-    object-position: 17% top;
+  .product-screen,
+  .product-stage {
+    border-radius: 14px;
+  }
+
+  .product-progress {
+    right: 12px;
+    bottom: -18px;
+    left: 12px;
   }
 
   .how-flow {
