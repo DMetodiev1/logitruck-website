@@ -17,7 +17,10 @@ async function filesUnder(directory) {
   return files;
 }
 
-const htmlFiles = (await filesUnder(root)).filter((path) => path.endsWith(".html"));
+const htmlFiles = (await filesUnder(root)).filter((path) => {
+  const name = relative(root, path).replaceAll("\\", "/");
+  return path.endsWith(".html") && !name.startsWith("assets/");
+});
 const titles = new Map();
 const localPages = new Set(htmlFiles.map((path) => {
   const name = relative(root, path).replaceAll("\\", "/");
