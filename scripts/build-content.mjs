@@ -255,7 +255,7 @@ function header() {
       <a class="brand" href="/" aria-label="LogiTruck — начало"><img src="/logo black.svg" alt="" width="46" height="42"><span>LogiTruck</span></a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Отвори менюто" data-menu-toggle><span></span><span></span><span></span></button>
       <nav id="primary-navigation" class="primary-nav" aria-label="Основна навигация" data-menu>
-        <a href="/#oferta">Оферта</a><a href="/funkcii/upravlenie-na-kursove/">Функции</a><a href="/za-kogo/malki-transportni-firmi/">За кого</a><a href="/blog/">Ръководства</a><a href="/#roi">Калкулатор</a>
+        <a href="/funkcii/upravlenie-na-kursove/">Функции</a><a href="/za-kogo/malki-transportni-firmi/">За кого</a><a href="/blog/">Ръководства</a><a href="/#roi">Калкулатор</a>
       </nav>
       <div class="header-actions"><a class="text-link" href="${appOrigin}/login">Вход</a><a class="button button-small button-primary" href="/bezplaten-test/" data-analytics-event="trial_cta_click">Безплатен тест</a></div>
     </div>
@@ -266,7 +266,7 @@ function footer() {
   return `<footer class="site-footer">
     <div class="shell footer-grid">
       <div class="footer-brand"><a class="brand brand-light" href="/"><img src="/logo white.svg" alt="" width="46" height="42"><span>LogiTruck</span></a><p>Софтуер за транспортна фирма — от курс до печалба.</p></div>
-      <div><h2>Функции</h2><a href="/#oferta">Оферта 2026</a><a href="/funkcii/upravlenie-na-kursove/">Курсове</a><a href="/funkcii/upravlenie-na-avtopark/">Автопарк</a><a href="/funkcii/fakturi-i-plashtania/">Фактури</a><a href="/funkcii/cmr/">CMR</a></div>
+      <div><h2>Функции</h2><a href="/funkcii/upravlenie-na-kursove/">Курсове</a><a href="/funkcii/upravlenie-na-avtopark/">Автопарк</a><a href="/funkcii/fakturi-i-plashtania/">Фактури</a><a href="/funkcii/cmr/">CMR</a></div>
       <div><h2>Ресурси</h2><a href="/blog/">Ръководства</a><a href="/za-kogo/malki-transportni-firmi/">За малки фирми</a><a href="/bezplaten-test/">Безплатен тест</a><button class="footer-link-button" type="button" data-cookie-settings>Настройки за бисквитки</button></div>
       <div><h2>Контакт</h2><a href="mailto:metodiev@lumina-88.com">metodiev@lumina-88.com</a><a href="tel:+359892374768" data-analytics-event="phone_click">+359&nbsp;892&nbsp;374&nbsp;768</a><span>Тутракан, България</span></div>
     </div>
@@ -296,19 +296,12 @@ function documentShell({ title, description, path, body, schema, type = "website
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="/styles.css?v=20261221-1"><link rel="stylesheet" href="/content.css?v=20261221-1">
+  <link rel="stylesheet" href="/styles.css?v=20260823-1"><link rel="stylesheet" href="/content.css?v=20260823-1">
   <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replaceAll("<", "\\u003c")}</script>
 </head><body>
-  <div class="promo-bar" data-promo-bar data-promo-only hidden>
-    <div class="shell promo-bar-inner">
-      <p><strong>99 €/месец</strong><span class="promo-bar-text"> за целия автопарк при годишен договор</span> <span class="promo-bar-days" data-promo-bar-days></span></p>
-      <a href="/#oferta" data-analytics-event="promo_bar_click">Виж офертата <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-      <button type="button" class="promo-bar-close" data-promo-bar-close aria-label="Скрий лентата"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-    </div>
-  </div>
   <a class="skip-link" href="#main-content">Към основното съдържание</a>${header()}
   <main id="main-content">${body}</main>${footer()}
-  <script src="/analytics.js?v=20261221-1" defer></script><script src="/promo.js?v=20261221-1" defer></script><script src="/content.js?v=20261221-1" defer></script>
+  <script src="/analytics.js?v=20260823-1" defer></script><script src="/content.js?v=20260823-1" defer></script>
 </body></html>`;
 }
 
@@ -375,7 +368,7 @@ for (const [path, html] of outputs) {
 }
 
 const sitemapPaths = ["/", ...outputs.map(([path]) => path)];
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapPaths.map((path) => `  <url><loc>${canonicalOrigin}${path}</loc><lastmod>${path === "/" ? "2026-12-21" : published}</lastmod></url>`).join("\n")}\n</urlset>\n`;
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapPaths.map((path) => `  <url><loc>${canonicalOrigin}${path}</loc><lastmod>${published}</lastmod></url>`).join("\n")}\n</urlset>\n`;
 await writeFile(join(root, "sitemap.xml"), sitemap, "utf8");
 
 console.log(`Generated ${outputs.length} content pages and sitemap.xml`);
